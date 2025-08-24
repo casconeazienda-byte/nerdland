@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nerdland — Mini Sito</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg:#0b0f14; --panel:#11161d; --muted:#9fb0c3; --text:#e6eef8; --accent:#4da3ff; --border:#1b2330 }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);height:100dvh;display:grid;grid-template-rows:64px 1fr}
+
+    header{display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--panel);position:sticky;top:0;z-index:10}
+    .btn{appearance:none;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:8px 12px;border-radius:8px;cursor:pointer}
+    .btn:hover{border-color:var(--accent)}
+    .input, select, textarea{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:8px 10px;border-radius:8px}
+    label.small{font-size:12px;color:var(--muted)}
+
+    /* Neon Nerdland */
+    .neon{font-size:22px;font-weight:700;color:#39ff14;margin-right:auto;
+      text-shadow:0 0 4px #39ff14,0 0 8px #39ff14,0 0 16px #39ff14,0 0 24px #39ff14,0 0 36px rgba(57,255,20,.6);
+      animation:neonGlow 1.8s ease-in-out infinite alternate}
+    @keyframes neonGlow{
+      from{ text-shadow:0 0 4px #39ff14,0 0 8px #39ff14,0 0 16px #39ff14,0 0 24px #39ff14,0 0 36px rgba(57,255,20,.55) }
+      to  { text-shadow:0 0 8px #39ff14,0 0 16px #39ff14,0 0 28px #39ff14,0 0 44px #39ff14,0 0 64px rgba(57,255,20,.9) }
+    }
+
+    .layout{display:grid;grid-template-columns:220px 1fr;height:100%}
+    aside{background:var(--panel);border-right:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:8px}
+    aside a{color:var(--text);text-decoration:none;padding:8px;border-radius:8px}
+    aside a.active, aside a:hover{background:rgba(77,163,255,0.2)}
+
+    main{padding:16px}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+
+    .welcome{font-size:24px;font-weight:800;margin:0 0 16px 0}
+
+    /* Statistiche HOME (2 riquadri) */
+    .stats2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .statbox{border:1px solid var(--border);border-radius:12px;padding:16px;background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0))}
+    .statbox h3{margin:0 0 10px 0;font-size:18px;letter-spacing:.4px}
+    .statrow{margin:8px 0}
+    .muted{color:var(--muted)}
+
+    .sectionbar{display:flex;gap:8px;align-items:center;margin:0 0 12px 0}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .item{border:1px solid var(--border);background:var(--panel);border-radius:12px;display:flex;gap:12px;padding:12px;align-items:center}
+    .item img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+    .meta{min-width:0;flex:1}
+    .title{font-weight:700;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+    .subtitle{color:var(--muted);font-size:13px}
+    .rowbtns{display:flex;gap:6px}
+
+    @media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))} .stats2{grid-template-columns:1fr}}
+    @media(max-width:720px){.layout{grid-template-columns:1fr}aside{flex-direction:row;overflow-x:auto} .grid{grid-template-columns:1fr}}
+
+    /* Print minimal per PDF */
+    @media print{aside, header .btn#addBtn{display:none !important} body{background:#fff} .panel{border:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="neon">Nerdland</div>
+    <button id="exportPDF" class="btn">📑 PDF</button>
+    <button id="exportExcel" class="btn">📊 Excel</button>
+    <button id="addBtn" class="btn">+ Aggiungi</button>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar">
+      <!-- href con hash coerenti col router -->
+      <a href="#home"    data-section="home"    class="active">🏠 Home</a>
+      <a href="#fumetto" data-section="fumetto">📚 Fumetti</a>
+      <a href="#gioco"   data-section="gioco">🎮 Giochi</a>
+      <a href="#console" data-section="console">🕹️ Console</a>
+      <a href="#funko"   data-section="funko">🎁 Funko Pop</a>
+    </aside>
+
+    <main>
+      <!-- HOME -->
+      <div class="panel" id="homeSection">
+        <h1 class="welcome">Benvenuto nerd!</h1>
+        <div class="stats2">
+          <!-- FUMETTI -->
+          <div class="statbox">
+            <h3>📚 <span style="color:#7bb0ff">FUMETTI</span></h3>
+            <div class="statrow" id="cTot">TOTALE FUMETTI: 0</div>
+            <div class="statrow" id="cSpesa">SPESA TOTALE: 0,00 €</div>
+            <div class="statrow" id="cPrezzo">PREZZO MEDIO: 0 €</div>
+            <div class="statrow" id="cLetti">FUMETTI LETTI: 0% - 0 su 0</div>
+          </div>
+          <!-- GIOCHI -->
+          <div class="statbox">
+            <h3>🎮 <span style="color:#7bb0ff">GIOCHI</span></h3>
+            <div class="statrow" id="gTot">TOTALE GIOCHI: 0</div>
+            <div class="statrow" id="gSpesa">SPESA TOTALE: 0,00 €</div>
+            <div class="statrow" id="gPrezzo">PREZZO MEDIO: 0 €</div>
+            <div class="statrow"><span class="muted">Piattaforme:</span> <span id="gPlatforms">-</span></div>
+            <div class="statrow"><span class="muted">Generi:</span> <span id="gGenres">-</span></div>
+            <div class="statrow"><span class="muted">Formato:</span> <span id="gFormats">-</span></div>
+            <div class="statrow" id="gPlat">Platinati: 0% - 0 su 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTE SEZIONI -->
+      <div class="panel" id="listSection" hidden>
+        <div class="sectionbar">
+          <h2 id="sectionTitle" style="margin:0;flex:1">Sezione</h2>
+          <input id="q" class="input" placeholder="Cerca…" />
+          <select id="sort" class="input">
+            <option value="title">Titolo A→Z</option>
+            <option value="recent">Più recenti</option>
+            <option value="number">Numero (fumetti)</option>
+            <option value="year">Anno</option>
+          </select>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL Aggiungi/Modifica -->
+  <dialog id="modal">
+    <form method="dialog" id="form" style="min-width:min(560px,92vw);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:16px">
+      <h3 id="modalTitle" style="margin:0 0 12px 0">Nuovo elemento</h3>
+      <div style="display:grid;gap:10px">
+        <label>Tipo</label>
+        <select name="type" id="f-type" class="input">
+          <option value="fumetto">Fumetto</option>
+          <option value="gioco">Gioco</option>
+          <option value="console">Console</option>
+          <option value="funko">Funko Pop</option>
+        </select>
+
+        <input name="title" id="f-title" class="input" placeholder="Titolo" required />
+        <div id="typeFields" style="display:grid;gap:8px"></div>
+
+        <label>Immagine (opzionale)</label>
+        <input type="file" id="f-image" accept="image/*" class="input" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button type="button" class="btn" id="cancelBtn">Annulla</button>
+        <button type="submit" value="salva" class="btn" style="border-color:var(--accent)">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+  (function(){
+    const EUR = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
+    const STORAGE_KEY = 'nerdland-items-v1';
+
+    const sidebar = document.getElementById('sidebar');
+    const homeSection = document.getElementById('homeSection');
+    const listSection = document.getElementById('listSection');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const q = document.getElementById('q');
+    const sortSel = document.getElementById('sort');
+    const grid = document.getElementById('grid');
+
+    // Stato iniziale (verrà sovrascritto da restore() se troviamo dati salvati)
+    const state = {
+      editingId:null,
+      items:[
+        { id:1, type:'fumetto', title:'Batman #091', series:'Batman', number:91, publisher:'DC', year:2020, price:3.5, read:true,  createdAt:Date.now()-86400000*6, img:'' },
+        { id:2, type:'fumetto', title:'Batman #092', series:'Batman', number:92, publisher:'DC', year:2020, price:3.5, read:false, createdAt:Date.now()-86400000*5, img:'' },
+        { id:3, type:'gioco',   title:'Gran Turismo 7', platform:'PS5', genre:'Corse', format:'Fisico', price:69.99, platinum:'non_platinato', year:2022, createdAt:Date.now()-86400000*4, img:'' },
+        { id:4, type:'console', title:'Nintendo Switch OLED', brand:'Nintendo', year:2021, price:349.99, createdAt:Date.now()-86400000*3, img:'' },
+        { id:5, type:'funko',   title:'Funko Pop — SGS Safety Inspector', edition:'Speciale', price:19.99, createdAt:Date.now()-86400000*2, img:'' },
+        { id:6, type:'gioco',   title:'The Legend of Zelda: TOTK', platform:'Switch', genre:'Avventura', format:'Digitale', price:69.99, platinum:'nessun_platino', year:2023, createdAt:Date.now()-86400000*1, img:'' }
+      ]
+    };
+
+    // --- Persistenza locale ---
+    function persist(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items)); }catch(e){} }
+    function restore(){
+      try{
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if(saved){ state.items = JSON.parse(saved); }
+      }catch(e){}
+    }
+    restore(); // carica i dati salvati, se presenti
+
+    // ---- Router con hash (#home, #fumetto, #gioco, #console, #funko) ----
+    const allowedRoutes = ['home','fumetto','gioco','console','funko'];
+    function currentRouteFromHash(){
+      const r = (location.hash || '#home').replace('#','');
+      return allowedRoutes.includes(r) ? r : 'home';
+    }
+    function setRoute(route){
+      // Attiva link
+      document.querySelectorAll('#sidebar a').forEach(a => a.classList.toggle('active', a.dataset.section===route));
+      if(route==='home'){
+        homeSection.hidden = false; listSection.hidden = true; renderHomeStats();
+      } else {
+        homeSection.hidden = true; listSection.hidden = false;
+        sectionTitle.textContent = labelFor(route);
+        q.value=''; sortSel.value='title';
+        renderList(route);
+      }
+    }
+    function labelFor(t){ return t==='fumetto'?'Fumetti': t==='gioco'?'Giochi': t==='console'?'Console': t==='funko'?'Funko Pop':'Home'; }
+
+    // Lasciamo che il click aggiorni l'hash naturalmente (niente preventDefault)
+    sidebar.addEventListener('click', (e)=>{
+      const a = e.target.closest('a[data-section]');
+      if(!a) return;
+    });
+    window.addEventListener('hashchange', ()=> setRoute(currentRouteFromHash()));
+
+    // ---- Statistiche HOME ----
+    function uniq(arr){ return [...new Set(arr.filter(Boolean))]; }
+    function renderHomeStats(){
+      const comics = state.items.filter(i=>i.type==='fumetto');
+      const games  = state.items.filter(i=>i.type==='gioco');
+
+      const cTot=comics.length, cSpesa=comics.reduce((s,i)=>s+(+i.price||0),0), cPrez=cTot?cSpesa/cTot:0, cLetti=comics.filter(i=>i.read).length, cPerc=cTot?Math.round(cLetti*100/cTot):0;
+      document.getElementById('cTot').textContent    = `TOTALE FUMETTI: ${cTot}`;
+      document.getElementById('cSpesa').textContent  = `SPESA TOTALE: ${EUR.format(cSpesa)}`;
+      document.getElementById('cPrezzo').textContent = `PREZZO MEDIO: ${EUR.format(cPrez)}`;
+      document.getElementById('cLetti').textContent  = `FUMETTI LETTI: ${cPerc}% - ${cLetti} su ${cTot}`;
+
+      const gTot=games.length, gSpesa=games.reduce((s,i)=>s+(+i.price||0),0), gPrez=gTot?gSpesa/gTot:0;
+      const platforms=uniq(games.map(i=>i.platform)).join(', ')||'-';
+      const genres=uniq(games.map(i=>i.genre)).join(', ')||'-';
+      const formats=uniq(games.map(i=>i.format)).join(', ')||'-';
+      const eligible=games.filter(i=>i.platinum!=='nessun_platino').length;
+      const platinati=games.filter(i=>i.platinum==='platinato').length;
+      const gPerc=eligible?Math.round(platinati*100/eligible):0;
+
+      document.getElementById('gTot').textContent    = `TOTALE GIOCHI: ${gTot}`;
+      document.getElementById('gSpesa').textContent  = `SPESA TOTALE: ${EUR.format(gSpesa)}`;
+      document.getElementById('gPrezzo').textContent = `PREZZO MEDIO: ${EUR.format(gPrez)}`;
+      document.getElementById('gPlatforms').textContent = platforms;
+      document.getElementById('gGenres').textContent    = genres;
+      document.getElementById('gFormats').textContent   = formats;
+      document.getElementById('gPlat').textContent      = `Platinati: ${gPerc}% - ${platinati} su ${eligible}`;
+    }
+
+    // ---- Liste sezioni ----
+    function buildSubtitle(i){
+      if(i.type==='fumetto') return (i.series? i.series+' ':'') + (i.publisher? '• '+i.publisher:'') + (i.year? ' • '+i.year:'');
+      if(i.type==='gioco')   return (i.platform||'') + (i.genre? ' • '+i.genre:'') + (i.year? ' • '+i.year:'');
+      if(i.type==='console') return (i.brand||'') + (i.year? ' • '+i.year:'');
+      if(i.type==='funko')   return i.edition||'';
+      return '';
+    }
+    function renderList(route){
+      const t = route;
+      const query = q.value.trim().toLowerCase();
+      let items = state.items.filter(i=>i.type===t && (!query || (i.title||'').toLowerCase().includes(query)));
+      items.sort((a,b)=>{
+        const s=sortSel.value;
+        if(s==='recent') return (b.createdAt||0)-(a.createdAt||0);
+        if(s==='number' && t==='fumetto') return (a.number||0)-(b.number||0);
+        if(s==='year')   return (a.year||0)-(b.year||0);
+        return (a.title||'').localeCompare(b.title||'');
+      });
+      if(items.length===0){
+        grid.innerHTML = '<div class="muted">Nessun elemento in questa sezione. Usa “+ Aggiungi”.</div>';
+        return;
+      }
+      grid.innerHTML = items.map(i=>{
+        const img = i.img || 'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=300&auto=format&fit=crop';
+        return `<div class="item">
+          <img src="${img}" alt="${i.title||'Elemento'}">
+          <div class="meta">
+            <div class="title">${i.title||'Senza titolo'}</div>
+            <div class="subtitle">${buildSubtitle(i)}</div>
+          </div>
+          <div class="rowbtns">
+            <button class="btn" data-act="edit" data-id="${i.id}">✏️</button>
+            <button class="btn" data-act="del"  data-id="${i.id}">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    q.addEventListener('input', ()=> renderList(currentRouteFromHash()));
+    sortSel.addEventListener('change', ()=> renderList(currentRouteFromHash()));
+
+    // ---- Export ----
+    document.getElementById('exportPDF').addEventListener('click', ()=> window.print());
+    document.getElementById('exportExcel').addEventListener('click', ()=>{
+      const rows = [['Tipo','Titolo','Dettagli','Serie','Numero','Piattaforma','Genere','Formato','Prezzo','Brand','Anno','Read','Platinum']];
+      state.items.forEach(i=> rows.push([
+        i.type, i.title||'', buildSubtitle(i), i.series||'', i.number??'', i.platform||'', i.genre||'', i.format||'',
+        Number(i.price)||0, i.brand||'', i.year||'', i.read?'Sì':'No', i.platinum||''
+      ]));
+      const xml = buildXlsXml('Collezione', rows);
+      const blob = new Blob([xml], {type:'application/vnd.ms-excel'});
+      downloadFile(blob, 'collezione.xls');
+    });
+    function buildXlsXml(sheetName, rows){
+      const xmlHeader='<?xml version="1.0"?>'+'<?mso-application progid="Excel.Sheet"?>';
+      const open='<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+      const styles='<Styles><Style ss:ID="sHead"><Font ss:Bold="1"/></Style></Styles>';
+      const table=rows.map((r,i)=>'<Row>'+r.map(c=>'<Cell'+(i?'' :' ss:StyleID="sHead"')+'><Data ss:Type="'+(typeof c==='number'?'Number':'String')+'">'+String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</Data></Cell>').join('')+'</Row>').join('');
+      return xmlHeader+open+styles+`<Worksheet ss:Name="${sheetName}"><Table>${table}</Table></Worksheet>`+'</Workbook>';
+    }
+    function downloadFile(blob, filename){
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    }
+
+    // ---- Aggiungi / Modifica ----
+    const modalEl = document.getElementById('modal');
+    const form  = document.getElementById('form');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const modalTitle=document.getElementById('modalTitle');
+    const fType=document.getElementById('f-type');
+    const fTitle=document.getElementById('f-title');
+    const typeFields=document.getElementById('typeFields');
+    const fImage=document.getElementById('f-image');
+
+    document.getElementById('addBtn').addEventListener('click', ()=>{
+      state.editingId=null; modalTitle.textContent='Nuovo elemento'; fTitle.value=''; fType.value='fumetto'; buildTypeFields(); fImage.value=''; modal.showModal();
+    });
+    cancelBtn.addEventListener('click', ()=> modalEl.close('cancel'));
+
+    function openEdit(item){
+      state.editingId=item.id; modalTitle.textContent='Modifica elemento';
+      fType.value=item.type; fTitle.value=item.title||''; buildTypeFields(item); fImage.value=''; modal.showModal();
+    }
+    fType.addEventListener('change', ()=> buildTypeFields());
+
+    function inputEl(name, placeholder, type){ const el=document.createElement('input'); el.name=name; el.placeholder=placeholder; el.className='input'; if(type) el.type=type; return el; }
+    function selectEl(name, options){ const s=document.createElement('select'); s.name=name; s.className='input'; options.forEach(o=>{ const op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; s.appendChild(op); }); return s; }
+    function checkboxEl(name, label){ const w=document.createElement('label'); w.className='small'; const cb=document.createElement('input'); cb.type='checkbox'; cb.name=name; cb.style.marginRight='8px'; w.appendChild(cb); w.append(label); return w; }
+
+    function buildTypeFields(pref){
+      typeFields.innerHTML=''; const t=fType.value; const p=pref||{};
+      const price=inputEl('price','Prezzo (€)','number'); price.step='0.01'; price.value=p.price??''; price.min='0';
+      if(t==='fumetto'){
+        typeFields.append(Object.assign(inputEl('series','Serie (es. Batman)'), {value:p.series||''}));
+        const n=inputEl('number','Numero (#)','number'); n.value=p.number||''; typeFields.append(n);
+        typeFields.append(Object.assign(inputEl('publisher','Editore (DC, Marvel)'), {value:p.publisher||''}));
+        const y=inputEl('year','Anno','number'); y.value=p.year||''; typeFields.append(y);
+        const read=checkboxEl('read','Segna come letto'); if(p.read) read.querySelector('input').checked=true; typeFields.append(read);
+        typeFields.append(price);
+      }
+      if(t==='gioco'){
+        typeFields.append(Object.assign(inputEl('platform','Piattaforma (PS5, Switch)'), {value:p.platform||''}));
+        typeFields.append(Object.assign(inputEl('genre','Genere (Avventura, Corse)'), {value:p.genre||''}));
+        typeFields.append(Object.assign(inputEl('format','Formato (Fisico, Digitale)'), {value:p.format||''}));
+        const y=inputEl('year','Anno','number'); y.value=p.year||''; typeFields.append(y);
+        const platinum=selectEl('platinum', [['platinato','Platinato'],['non_platinato','Non platinato'],['nessun_platino','Il gioco non ha il platino']]);
+        platinum.value=p.platinum||'non_platinato'; typeFields.append(platinum);
+        typeFields.append(price);
+      }
+      if(t==='console'){
+        typeFields.append(Object.assign(inputEl('brand','Marca (Nintendo, Sony)'), {value:p.brand||''}));
+        const y=inputEl('year','Anno','number'); y.value=p.year||''; typeFields.append(y);
+        typeFields.append(price);
+      }
+      if(t==='funko'){
+        typeFields.append(Object.assign(inputEl('edition','Edizione (Speciale, Limited)'), {value:p.edition||''}));
+        typeFields.append(price);
+      }
+    }
+
+    function resizeSelectedImage(file){
+      return new Promise(resolve=>{
+        if(!file){ resolve(''); return; }
+        const img=new Image(); const url=URL.createObjectURL(file);
+        img.onload=()=>{
+          const maxSide=600; const r=Math.min(1, maxSide/Math.max(img.width,img.height));
+          const w=Math.round(img.width*r), h=Math.round(img.height*r);
+          const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+          const ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0,w,h);
+          canvas.toBlob(b=>{ URL.revokeObjectURL(url); resolve(URL.createObjectURL(b)); }, 'image/jpeg', 0.9);
+        };
+        img.onerror=()=>{ URL.revokeObjectURL(url); resolve(''); };
+        img.src=url;
+      });
+    }
+
+    // Salvataggio / Annulla (con persistenza)
+    modalEl.addEventListener('close', async ()=>{
+      if(modalEl.returnValue !== 'salva') return;
+      const fd = new FormData(form);
+      const t = fd.get('type');
+      const title = fd.get('title');
+      if(!title) return;
+
+      let payload = { type:t, title, createdAt: Date.now() };
+      const price = parseFloat(fd.get('price')); payload.price=isNaN(price)?0:price;
+
+      if(t==='fumetto'){
+        payload.series=fd.get('series')||''; payload.number=fd.get('number')?Number(fd.get('number')):''; payload.publisher=fd.get('publisher')||''; payload.year=fd.get('year')?Number(fd.get('year')):''; payload.read=fd.get('read')==='on';
+      }
+      if(t==='gioco'){
+        payload.platform=fd.get('platform')||''; payload.genre=fd.get('genre')||''; payload.format=fd.get('format')||''; payload.year=fd.get('year')?Number(fd.get('year')):''; payload.platinum=fd.get('platinum')||'non_platinato';
+      }
+      if(t==='console'){
+        payload.brand=fd.get('brand')||''; payload.year=fd.get('year')?Number(fd.get('year')):'';
+      }
+      if(t==='funko'){
+        payload.edition=fd.get('edition')||'';
+      }
+
+      payload.img = await resizeSelectedImage(document.getElementById('f-image').files?.[0]);
+
+      if(state.editingId){
+        const idx=state.items.findIndex(x=>x.id===state.editingId);
+        if(idx>-1) state.items[idx] = Object.assign({}, state.items[idx], payload);
+      } else {
+        payload.id = Date.now();
+        state.items.push(payload);
+      }
+      persist(); // <-- salva su localStorage
+
+      const route = currentRouteFromHash();
+      if(route==='home') renderHomeStats(); else renderList(route);
+    });
+
+    grid.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button[data-act]');
+      if(!btn) return;
+      const id = Number(btn.dataset.id);
+      const item = state.items.find(x=>x.id===id);
+      if(!item) return;
+      if(btn.dataset.act==='edit'){ openEdit(item); }
+      else if(btn.dataset.act==='del'){
+        if(confirm('Eliminare questo elemento?')){
+          state.items = state.items.filter(x=>x.id!==id);
+          persist(); // <-- salva su localStorage
+          const route = currentRouteFromHash();
+          if(route==='home') renderHomeStats(); else renderList(route);
+        }
+      }
+    });
+
+    // ---- Avvio: leggi hash e rendi la sezione corretta ----
+    setRoute(currentRouteFromHash());
+  })();
+  </script>
+</body>
+</html>
